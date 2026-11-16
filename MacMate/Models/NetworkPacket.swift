@@ -244,3 +244,23 @@ public nonisolated struct NetworkPacket: Codable, Sendable {
         return try decoder.decode(NetworkPacket.self, from: data)
     }
 }
+
+public nonisolated extension NetworkPacket {
+    /// The port announced in `payloadTransferInfo`, if it is usable (1...65535).
+    /// Peers send an integer; a numeric string is tolerated. Booleans and
+    /// anything else are not ports.
+    var payloadPort: UInt16? {
+        guard let raw = payloadTransferInfo?["port"]?.value else { return nil }
+        let number: Int?
+        switch raw {
+        case let value as Int: number = value
+        case let value as Int64: number = Int(exactly: value)
+        case let value as String: number = Int(value)
+        case let value as NSNumber where CFGetTypeID(value) != CFBooleanGetTypeID():
+            // Whole numbers only: 17.5 is not port 17.
+            number = value.doubleValue == Double(value.int64Value) ? Int(exactly: value.int64Value) : nil
+        default: number = nil
+        }
+        return number.flatMap { (1...65535).contains($0) ? UInt16($0) : nil }
+    }
+}

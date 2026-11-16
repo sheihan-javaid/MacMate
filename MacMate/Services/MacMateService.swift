@@ -353,8 +353,7 @@ public final class MacMateService: ObservableObject, UDPDiscoveryDelegate, MDNSD
         // opening a payload socket or consuming disk space; text still arrives.
         if packet.type == "kdeconnect.notification",
            size > NotificationImages.maximumPayloadSize { return }
-        guard let rawPort = packet.payloadTransferInfo?["port"]?.value,
-              let port = Self.payloadPort(from: rawPort) else {
+        guard let port = packet.payloadPort else {
             MacMateLog("[MacMateService] \(packet.type) announced \(size) bytes but no usable payload port: \(String(describing: packet.payloadTransferInfo))")
             return
         }
@@ -393,17 +392,6 @@ public final class MacMateService: ObservableObject, UDPDiscoveryDelegate, MDNSD
                 }
             }
         )
-    }
-
-    /// Payload ports are integers on the wire, but tolerate a stringified value.
-    nonisolated private static func payloadPort(from value: Any) -> UInt16? {
-        switch value {
-        case let int as Int: return UInt16(exactly: int)
-        case let int64 as Int64: return UInt16(exactly: int64)
-        case let number as NSNumber: return UInt16(exactly: number.intValue)
-        case let string as String: return UInt16(string)
-        default: return nil
-        }
     }
 
     nonisolated public func deviceConnection(_ connection: DeviceConnection, didUpdatePairState state: PairState) {

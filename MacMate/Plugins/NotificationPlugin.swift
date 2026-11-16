@@ -298,16 +298,8 @@ public final class NotificationPlugin: NSObject, ObservableObject, MacMatePlugin
 
     static func expectsImage(_ packet: NetworkPacket) -> Bool {
         guard let size = packet.payloadSize, size > 0,
-              size <= NotificationImages.maximumPayloadSize,
-              let rawPort = packet.payloadTransferInfo?["port"]?.value else { return false }
-        let port: Int?
-        switch rawPort {
-        case let value as Int: port = value
-        case let value as Int64: port = Int(exactly: value)
-        case let value as String: port = Int(value)
-        default: port = nil
-        }
-        return port.map { (1...65535).contains($0) } ?? false
+              size <= NotificationImages.maximumPayloadSize else { return false }
+        return packet.payloadPort != nil
     }
 
     public func handlePayload(connection: DeviceConnection, packet: NetworkPacket, fileURL: URL) {
