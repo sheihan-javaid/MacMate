@@ -92,6 +92,7 @@ private struct Sandbox {
     }
 }
 
+@MainActor
 struct FreshInstallTests {
 
     // MARK: - Fresh-install defaults

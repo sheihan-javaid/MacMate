@@ -8,6 +8,7 @@ import Foundation
 import AppKit
 @testable import MacMate
 
+@MainActor
 struct MacMateTests {
 
     @Test func testNetworkPacketSerialization() throws {
