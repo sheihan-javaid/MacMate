@@ -17,7 +17,7 @@ import Security
 import Darwin
 import CryptoKit
 
-enum SocketTLS {
+nonisolated enum SocketTLS {
     /// Longest single poll() while re-driving a handshake.
     ///
     /// SecureTransport does not say whether a would-block handshake step is
@@ -163,7 +163,7 @@ enum SocketTLS {
 
 // MARK: - Untrusted file names
 
-enum SafeFilename {
+nonisolated enum SafeFilename {
     /// Reduces a peer-supplied name to a single path component that cannot
     /// escape the directory it is joined to.
     static func sanitize(_ raw: String?, fallback: String = "ReceivedFile") -> String {

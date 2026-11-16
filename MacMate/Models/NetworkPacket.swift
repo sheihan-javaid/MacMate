@@ -5,7 +5,10 @@
 
 import Foundation
 
-public struct AnyCodable: Codable, Sendable, Equatable {
+/// A JSON value. `value` is only ever a decoded JSON type or a plain Swift
+/// value (strings, numbers, bools, arrays and dictionaries of them) and is
+/// never mutated, which is why `Any` is safe to share here.
+public nonisolated struct AnyCodable: Codable, @unchecked Sendable, Equatable {
     public let value: Any
 
     public init(_ value: Any) {
@@ -78,7 +81,7 @@ public struct AnyCodable: Codable, Sendable, Equatable {
     }
 }
 
-public struct NetworkPacket: Codable, Sendable {
+public nonisolated struct NetworkPacket: Codable, Sendable {
     public static let protocolVersion: Int = 8
 
     public var id: Int64

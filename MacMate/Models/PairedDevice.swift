@@ -5,7 +5,7 @@
 
 import Foundation
 
-public struct PairedDevice: Codable, Sendable, Identifiable {
+public nonisolated struct PairedDevice: Codable, Sendable, Identifiable {
     public var id: String { deviceId }
     public let deviceId: String
     public var deviceName: String

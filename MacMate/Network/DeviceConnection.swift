@@ -8,7 +8,7 @@ import Security
 import Darwin
 import CryptoKit
 
-private func kdeSSLRead(connection: SSLConnectionRef, data: UnsafeMutableRawPointer, dataLength: UnsafeMutablePointer<Int>) -> OSStatus {
+private nonisolated func kdeSSLRead(connection: SSLConnectionRef, data: UnsafeMutableRawPointer, dataLength: UnsafeMutablePointer<Int>) -> OSStatus {
     let fd = Int32(bitPattern: UInt32(UInt(bitPattern: connection)))
     let requested = dataLength.pointee
     var totalRead = 0
@@ -52,7 +52,7 @@ private func kdeSSLRead(connection: SSLConnectionRef, data: UnsafeMutableRawPoin
     return noErr
 }
 
-private func kdeSSLWrite(connection: SSLConnectionRef, data: UnsafeRawPointer, dataLength: UnsafeMutablePointer<Int>) -> OSStatus {
+private nonisolated func kdeSSLWrite(connection: SSLConnectionRef, data: UnsafeRawPointer, dataLength: UnsafeMutablePointer<Int>) -> OSStatus {
     let fd = Int32(bitPattern: UInt32(UInt(bitPattern: connection)))
     let requested = dataLength.pointee
     var totalWritten = 0
@@ -94,14 +94,14 @@ private func kdeSSLWrite(connection: SSLConnectionRef, data: UnsafeRawPointer, d
     return noErr
 }
 
-public protocol DeviceConnectionDelegate: AnyObject, Sendable {
+public nonisolated protocol DeviceConnectionDelegate: AnyObject, Sendable {
     func deviceConnectionDidConnect(_ connection: DeviceConnection)
     func deviceConnectionDidDisconnect(_ connection: DeviceConnection, error: Error?)
     func deviceConnection(_ connection: DeviceConnection, didReceivePacket packet: NetworkPacket)
     func deviceConnection(_ connection: DeviceConnection, didUpdatePairState state: PairState)
 }
 
-public final class DeviceConnection: @unchecked Sendable {
+public nonisolated final class DeviceConnection: @unchecked Sendable {
     /// Upper bound for the plaintext identity line read before TLS starts.
     private static let maxIdentityLineBytes = 64 * 1024
     /// Upper bound for one JSON packet. Large SMS syncs reach a few MB; anything

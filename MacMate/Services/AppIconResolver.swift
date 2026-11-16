@@ -127,7 +127,7 @@ public final class AppIconResolver: @unchecked Sendable {
     // MARK: - Brand CGPaths (Simple Icons)
 
     /// Source: Simple Icons (WhatsApp) - Speech bubble with telephone receiver contour.
-    public static func whatsAppPath(in rect: CGRect) -> CGPath {
+    public nonisolated static func whatsAppPath(in rect: CGRect) -> CGPath {
         let path = CGMutablePath()
         let s = rect.width / 24.0
         func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * s, y: rect.minY + y * s) }
@@ -144,7 +144,7 @@ public final class AppIconResolver: @unchecked Sendable {
     }
 
     /// Source: Simple Icons (LinkedIn) - Clean "in" ligature glyph.
-    public static func linkedInPath(in rect: CGRect) -> CGPath {
+    public nonisolated static func linkedInPath(in rect: CGRect) -> CGPath {
         let path = CGMutablePath()
         let s = rect.width / 24.0
         func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * s, y: rect.minY + y * s) }
@@ -170,7 +170,7 @@ public final class AppIconResolver: @unchecked Sendable {
     }
 
     /// Source: Simple Icons (Instagram) - Camera body, lens, and flash.
-    public static func instagramPath(in rect: CGRect) -> CGPath {
+    public nonisolated static func instagramPath(in rect: CGRect) -> CGPath {
         let path = CGMutablePath()
         let s = rect.width / 24.0
         let outer = CGPath(roundedRect: rect.insetBy(dx: 2 * s, dy: 2 * s), cornerWidth: 5.5 * s, cornerHeight: 5.5 * s, transform: nil)
@@ -187,7 +187,7 @@ public final class AppIconResolver: @unchecked Sendable {
     }
 
     /// Source: Simple Icons (Gmail) - Folded envelope M-crest.
-    public static func gmailPath(in rect: CGRect) -> CGPath {
+    public nonisolated static func gmailPath(in rect: CGRect) -> CGPath {
         let path = CGMutablePath()
         let s = rect.width / 24.0
         func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * s, y: rect.minY + y * s) }
@@ -208,7 +208,7 @@ public final class AppIconResolver: @unchecked Sendable {
     }
 
     /// Source: Simple Icons (Telegram) - Paper airplane.
-    public static func telegramPath(in rect: CGRect) -> CGPath {
+    public nonisolated static func telegramPath(in rect: CGRect) -> CGPath {
         let path = CGMutablePath()
         let s = rect.width / 24.0
         func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * s, y: rect.minY + y * s) }
@@ -226,7 +226,7 @@ public final class AppIconResolver: @unchecked Sendable {
     }
 
     /// Source: Simple Icons (Slack) - 4 directional lozenges and teardrops.
-    public static func slackPath(in rect: CGRect) -> CGPath {
+    public nonisolated static func slackPath(in rect: CGRect) -> CGPath {
         let path = CGMutablePath()
         let s = rect.width / 24.0
         path.addRoundedRect(in: CGRect(x: rect.minX + 9.5 * s, y: rect.minY + 14.5 * s, width: 2.2 * s, height: 5.5 * s), cornerWidth: 1.1 * s, cornerHeight: 1.1 * s)
@@ -241,7 +241,7 @@ public final class AppIconResolver: @unchecked Sendable {
     }
 
     /// Source: Simple Icons (Spotify) - 3 soundwave arcs.
-    public static func spotifyPath(in rect: CGRect) -> CGPath {
+    public nonisolated static func spotifyPath(in rect: CGRect) -> CGPath {
         let path = CGMutablePath()
         let s = rect.width / 24.0
         func addWave(yOffset: CGFloat, width: CGFloat, thickness: CGFloat) {
@@ -265,7 +265,7 @@ public final class AppIconResolver: @unchecked Sendable {
     }
 
     /// Source: Simple Icons (Snapchat) - Ghost silhouette.
-    public static func snapchatPath(in rect: CGRect) -> CGPath {
+    public nonisolated static func snapchatPath(in rect: CGRect) -> CGPath {
         let path = CGMutablePath()
         let s = rect.width / 24.0
         func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * s, y: rect.minY + y * s) }

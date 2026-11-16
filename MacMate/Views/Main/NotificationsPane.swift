@@ -384,7 +384,7 @@ private struct AppModeMenuContent: View {
 
 // MARK: - Notification Image Cache (F-04)
 
-final class NotificationImageCache: @unchecked Sendable {
+nonisolated final class NotificationImageCache: @unchecked Sendable {
     static let shared = NotificationImageCache()
     private let cache = NSCache<NSString, NSImage>()
 

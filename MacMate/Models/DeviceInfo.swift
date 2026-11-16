@@ -5,7 +5,7 @@
 
 import Foundation
 
-public enum DeviceType: String, Codable, Sendable {
+public nonisolated enum DeviceType: String, Codable, Sendable {
     case desktop
     case laptop
     case phone
@@ -41,7 +41,7 @@ public enum DeviceType: String, Codable, Sendable {
     }
 }
 
-public struct DeviceInfo: Codable, Sendable, Identifiable {
+public nonisolated struct DeviceInfo: Codable, Sendable, Identifiable {
     public var id: String { deviceId }
     public let deviceId: String
     public var deviceName: String

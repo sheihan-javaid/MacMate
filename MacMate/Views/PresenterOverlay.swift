@@ -25,7 +25,7 @@ public final class PresenterOverlayWindowController: @unchecked Sendable {
 
         dismissTimer?.invalidate()
         dismissTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { [weak self] _ in
-            Task { @MainActor in
+            Task { @MainActor [weak self] in
                 self?.hide()
             }
         }

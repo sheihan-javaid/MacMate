@@ -10,7 +10,7 @@ import Foundation
 /// Each byte is scanned once, and the consumed prefix is dropped in one move
 /// per chunk, so a large burst of lines costs time linear in its size. Used for
 /// process output and for the packet stream.
-final class LineBuffer: @unchecked Sendable {
+nonisolated final class LineBuffer: @unchecked Sendable {
     private var pending = Data()
     private let lock = NSLock()
 

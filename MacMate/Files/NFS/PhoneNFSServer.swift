@@ -998,6 +998,6 @@ private nonisolated struct ChunkCache {
     }
 }
 
-private final class WeakServer: @unchecked Sendable {
+private nonisolated final class WeakServer: @unchecked Sendable {
     weak var server: PhoneNFSServer?
 }

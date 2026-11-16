@@ -8,7 +8,7 @@ import Security
 import Network
 import CryptoKit
 
-public final class DeviceIdentity: @unchecked Sendable {
+public nonisolated final class DeviceIdentity: @unchecked Sendable {
     public static let shared = DeviceIdentity()
 
     public let deviceId: String

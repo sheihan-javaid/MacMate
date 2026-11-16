@@ -249,7 +249,7 @@ final class DayGroupMemoizer {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            self?.invalidate()
+            Task { @MainActor [weak self] in self?.invalidate() }
         }
     }
 

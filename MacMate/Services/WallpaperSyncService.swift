@@ -31,7 +31,7 @@ public final class WallpaperSyncService: NSObject {
     private var lastSourceAttributes: (size: Int64, modDate: Double)?
     private let attrLock = NSLock()
     /// The last prepared wallpaper, shared by every phone until the file changes.
-    private var preparedCache: (key: String, result: WallpaperPreparer.Result)?
+    private nonisolated(unsafe) var preparedCache: (key: String, result: WallpaperPreparer.Result)?
 
     private override init() {
         super.init()

@@ -62,7 +62,7 @@ final class ShareInbox {
         removeOldOutgoingFiles()
 
         let center = DistributedNotificationCenter.default()
-        let handler: (Notification) -> Void = { _ in
+        let handler: @Sendable (Notification) -> Void = { _ in
             Task { @MainActor in ShareInbox.shared.drain() }
         }
 

@@ -73,21 +73,24 @@ actor ADBTransport: PhoneFileTransport {
         return try await withCheckedThrowingContinuation { continuation in
             // Read both pipes while it runs, so a large listing can't fill a pipe and stall adb.
             let group = DispatchGroup()
-            var out = Data(), err = Data()
+            // Each reader writes its own field, and `group.notify` runs only after both
+            // have left, so the result is read once both are complete.
+            final class Captured: @unchecked Sendable { var out = Data(); var err = Data() }
+            let captured = Captured()
             group.enter()
             DispatchQueue.global().async {
-                if stdout == nil { out = outPipe.fileHandleForReading.readDataToEndOfFile() }
+                if stdout == nil { captured.out = outPipe.fileHandleForReading.readDataToEndOfFile() }
                 group.leave()
             }
             group.enter()
             DispatchQueue.global().async {
-                err = errPipe.fileHandleForReading.readDataToEndOfFile()
+                captured.err = errPipe.fileHandleForReading.readDataToEndOfFile()
                 group.leave()
             }
             process.terminationHandler = { process in
                 group.notify(queue: .global()) {
-                    continuation.resume(returning: Output(status: process.terminationStatus, stdout: out,
-                                                          stderr: String(decoding: err, as: UTF8.self)))
+                    continuation.resume(returning: Output(status: process.terminationStatus, stdout: captured.out,
+                                                          stderr: String(decoding: captured.err, as: UTF8.self)))
                 }
             }
             do {

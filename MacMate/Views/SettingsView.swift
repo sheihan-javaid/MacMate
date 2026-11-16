@@ -10,8 +10,8 @@ import CoreLocation
 public struct SettingsView: View {
     @Bindable var viewModel: SettingsViewModel
 
-    public init(viewModel: SettingsViewModel = .shared) {
-        self.viewModel = viewModel
+    public init(viewModel: SettingsViewModel? = nil) {
+        self.viewModel = viewModel ?? .shared
     }
 
     public init(appModel: MacMateAppModel) {

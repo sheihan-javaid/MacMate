@@ -18,7 +18,7 @@ import Darwin
 
 // MARK: - Port range and timeouts
 
-public enum PayloadPort {
+public nonisolated enum PayloadPort {
     /// Upstream `compositeuploadjob.h` uses 1739...1764 for payload servers.
     public static let min: UInt16 = 1739
     public static let max: UInt16 = 1764
@@ -39,7 +39,7 @@ public enum PayloadPort {
 
 // MARK: - Errors
 
-public enum PayloadError: Error, LocalizedError {
+public nonisolated enum PayloadError: Error, LocalizedError {
     case noPortAvailable
     case connectionTimeout
     case tlsHandshakeFailed(OSStatus)
@@ -84,7 +84,7 @@ public enum PayloadError: Error, LocalizedError {
 ///
 /// `errSSLWouldBlock` always means "call me again"; it must never be reported for
 /// a transient condition, or the TLS state machine is poisoned.
-private func payloadSSLRead(
+private nonisolated func payloadSSLRead(
     connection: SSLConnectionRef,
     data: UnsafeMutableRawPointer,
     dataLength: UnsafeMutablePointer<Int>
@@ -126,7 +126,7 @@ private func payloadSSLRead(
     return noErr
 }
 
-private func payloadSSLWrite(
+private nonisolated func payloadSSLWrite(
     connection: SSLConnectionRef,
     data: UnsafeRawPointer,
     dataLength: UnsafeMutablePointer<Int>
@@ -169,7 +169,7 @@ private func payloadSSLWrite(
 
 // MARK: - Shared TLS helpers
 
-enum PayloadTLS {
+nonisolated enum PayloadTLS {
     /// Puts a payload socket in non-blocking mode. Timeouts are enforced by the
     /// polling loops in this file, not by the socket.
     static func configureSocket(_ fd: Int32) {
@@ -233,7 +233,7 @@ enum PayloadTLS {
 ///
 /// Lifecycle: `start` binds a port and hands it back via `onReady` so the caller
 /// can send the announcing packet, then the transfer proceeds asynchronously.
-public final class PayloadUploader: @unchecked Sendable {
+public nonisolated final class PayloadUploader: @unchecked Sendable {
 
     /// Details the caller needs in order to announce the transfer.
     public struct Offer {
@@ -516,7 +516,7 @@ public final class PayloadUploader: @unchecked Sendable {
 
 // MARK: - Download (we receive a payload: we are the TLS client)
 
-public enum PayloadDownloader {
+public nonisolated enum PayloadDownloader {
 
     /// Where in-flight downloads are written before a plugin claims them.
     public nonisolated static var incomingDirectory: URL { AppIdentity.cacheFolder(.incoming) }

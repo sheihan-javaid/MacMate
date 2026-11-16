@@ -58,7 +58,7 @@ public final class MacMateService: ObservableObject, UDPDiscoveryDelegate, MDNSD
     private var connectingDeviceIds = Set<String>()
     private var pendingConnections: [String: DeviceConnection] = [:]
     private var plugins: [MacMatePlugin] = []
-    nonisolated(unsafe) private let connectionLock = NSLock()
+    private nonisolated let connectionLock = NSLock()
     nonisolated(unsafe) private var activeDeviceIds = Set<String>()
     /// Address of each connected device, so discovery doesn't re-announce to it.
     private var wifiSSIDMonitor: WiFiSSIDMonitor?
@@ -366,7 +366,7 @@ public final class MacMateService: ObservableObject, UDPDiscoveryDelegate, MDNSD
             size: size,
             expectedPeerFingerprint: connection.peerCertificateFingerprint,
             onProgress: { [weak self] fraction in
-                Task { @MainActor in
+                Task { @MainActor [weak self] in
                     guard let self else { return }
                     for plugin in self.plugins where plugin.supportedPacketTypes.contains(packet.type) {
                         plugin.handlePayloadProgress(connection: connection, packet: packet, fraction: fraction)
@@ -374,7 +374,7 @@ public final class MacMateService: ObservableObject, UDPDiscoveryDelegate, MDNSD
                 }
             },
             completion: { [weak self] result in
-                Task { @MainActor in
+                Task { @MainActor [weak self] in
                     guard let self else { return }
                     let interested = self.plugins.filter { $0.supportedPacketTypes.contains(packet.type) }
                     switch result {
@@ -614,9 +614,11 @@ public final class MacMateService: ObservableObject, UDPDiscoveryDelegate, MDNSD
 
         Task.detached(priority: .utility) {
             let status = TailscaleDiscovery.currentStatus()
-            var targets = Set<String>()
+            let targets: Set<String>
             if case .running(_, let phones) = status {
                 targets = Set(phones.map(\.ip))
+            } else {
+                targets = []
             }
             await MainActor.run { [weak self] in
                 _ = self?.applyTailscaleResult(generation: currentGeneration, status: status, targets: targets)

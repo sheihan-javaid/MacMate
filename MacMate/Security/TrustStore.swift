@@ -6,10 +6,11 @@
 import Foundation
 import Combine
 
-public final class TrustStore: ObservableObject, @unchecked Sendable {
+public nonisolated final class TrustStore: ObservableObject, @unchecked Sendable {
     public static let shared = TrustStore()
 
-    @Published public private(set) var pairedDevices: [String: PairedDevice] = [:]
+    /// Read and changed under `lock`, from any thread; SwiftUI observes it.
+    @Published public nonisolated(unsafe) private(set) var pairedDevices: [String: PairedDevice] = [:]
 
     static let userDefaultsKey = "macmate_paired_devices"
     private let defaults: UserDefaults
