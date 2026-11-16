@@ -47,6 +47,8 @@ public final class MacMateAppModel {
     /// Set to `false` from tests to allow `rebuildDeviceLists()` to run without live service dependencies.
     @ObservationIgnored internal var isMockMode: Bool = false
     @ObservationIgnored internal var deviceCache: [String: DeviceViewModel] = [:]
+    /// The SMS plugin revision each device's threads were last built from.
+    @ObservationIgnored private var appliedSMSRevision: [String: Int] = [:]
 
     /// Paired devices first (connected, then offline), as shown in the sidebar.
     public var pairedDevices: [DeviceViewModel] {
@@ -283,7 +285,14 @@ public final class MacMateAppModel {
         let service = MacMateService.shared
         for dev in connectedDevices {
             let id = dev.id
-            let threads = (service.smsPlugin.conversations[id] ?? [:]).values.sorted { $0.lastDate > $1.lastDate }
+            // Sorting every thread is the costly part and only changes with the
+            // messages, not with each battery or transfer update.
+            let smsRevision = service.smsPlugin.revision
+            if appliedSMSRevision[id] != smsRevision {
+                let threads = (service.smsPlugin.conversations[id] ?? [:]).values.sorted { $0.lastDate > $1.lastDate }
+                update(dev, \.smsThreads, threads)
+                appliedSMSRevision[id] = smsRevision
+            }
             // Assign only on change: this runs after every plugin update (a busy
             // SMS sync publishes hundreds of times) and each write re-renders.
             if let battery = service.batteryPlugin.deviceBatteries[id] {
@@ -305,7 +314,6 @@ public final class MacMateAppModel {
                 .map { PhoneSIM(id: $1.key, number: $0 + 1, networkType: $1.value.shortLabel) }
             update(dev, \.sims, sims)
             update(dev, \.transfers, service.sharePlugin.transfers.filter { $0.deviceId == id })
-            update(dev, \.smsThreads, threads)
             update(dev, \.contacts, service.contactsPlugin.books[id] ?? ContactBook())
             update(dev, \.commands, service.runCommandPlugin.commands)
             update(dev, \.notifications, service.notificationPlugin.notifications[id] ?? [])

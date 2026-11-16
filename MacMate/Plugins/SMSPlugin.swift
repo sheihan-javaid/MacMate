@@ -21,7 +21,12 @@ public final class SMSPlugin: ObservableObject, MacMatePlugin, @unchecked Sendab
     }
 
     /// Threads per device, then by thread id: thread ids are only unique on one phone.
-    @Published public private(set) var conversations: [String: [Int64: SMSConversation]] = [:]
+    @Published public private(set) var conversations: [String: [Int64: SMSConversation]] = [:] {
+        didSet { revision &+= 1 }
+    }
+    /// Changes whenever `conversations` does, so observers can skip re-sorting
+    /// threads when only something else (a battery level, a transfer) changed.
+    public private(set) var revision = 0
     @Published public private(set) var activeThreadId: Int64?
 
     private let lock = NSLock()

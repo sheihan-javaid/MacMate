@@ -44,4 +44,22 @@ struct SMSPluginTests {
         #expect(plugin.conversations["phone-a"]?[1]?.messages.map(\.body) == ["from A"])
         #expect(plugin.conversations["phone-b"]?[1]?.messages.map(\.body) == ["from B"])
     }
+
+    /// Observers re-sort threads only when this changes.
+    @Test func revisionChangesWithTheMessagesAndNotOtherwise() async {
+        let plugin = SMSPlugin()
+        let start = plugin.revision
+
+        plugin.handlePacket(connection: connection("phone-a"), packet: messages(threadId: 1, body: "hello"))
+        await settle()
+        let afterMessage = plugin.revision
+        #expect(afterMessage > start)
+
+        await settle()                                   // nothing new arrived
+        #expect(plugin.revision == afterMessage)
+
+        plugin.handlePacket(connection: connection("phone-a"), packet: messages(threadId: 1, body: "hello again"))
+        await settle()
+        #expect(plugin.revision > afterMessage)
+    }
 }
