@@ -273,25 +273,62 @@ public nonisolated final class DeviceConnection: @unchecked Sendable {
         self.startTLS(isServer: true)
     }
 
+    enum LineRead: Equatable {
+        /// The bytes before the newline, or what arrived if the peer closed or timed out first.
+        case line(Data)
+        case tooLong
+    }
+
+    /// Reads one newline-terminated line from a blocking socket and consumes
+    /// nothing after it. A byte-at-a-time read would do that too, but costs a
+    /// system call per byte; this peeks at what has arrived, then reads exactly
+    /// up to and including the newline.
+    static func readLine(from fd: Int32, maxBytes: Int) -> LineRead {
+        var line = Data()
+        var buffer = [UInt8](repeating: 0, count: 2048)
+        let newline = UInt8(ascii: "\n")
+
+        while true {
+            let peeked = recv(fd, &buffer, buffer.count, MSG_PEEK)
+            if peeked < 0, errno == EINTR { continue }
+            guard peeked > 0 else { return .line(line) }          // closed, timed out or failed
+
+            let end = buffer[0..<peeked].firstIndex(of: newline)
+            let take = end.map { $0 + 1 } ?? peeked              // up to and including the newline
+            var consumed = 0
+            while consumed < take {
+                let got = buffer.withUnsafeMutableBytes { raw in
+                    Darwin.read(fd, raw.baseAddress! + consumed, take - consumed)
+                }
+                if got < 0, errno == EINTR { continue }
+                guard got > 0 else { return .line(line) }
+                consumed += got
+            }
+
+            if let end {
+                line.append(contentsOf: buffer[0..<end])
+                return line.count > maxBytes ? .tooLong : .line(line)
+            }
+            line.append(contentsOf: buffer[0..<take])
+            if line.count > maxBytes { return .tooLong }
+        }
+    }
+
     private func performIncomingHandshake() {
         MacMateLog("[DeviceConnection] Handling incoming connection from \(host):\(port)")
         var tv = timeval(tv_sec: 5, tv_usec: 0)
         setsockopt(socketFD, SOL_SOCKET, SO_RCVTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
 
-        // Read initial plaintext connection packet byte-by-byte so we NEVER consume TLS bytes
-        var lineData = Data()
-        var byte: UInt8 = 0
-
-        while Darwin.read(socketFD, &byte, 1) == 1 {
-            if byte == UInt8(ascii: "\n") {
-                break
-            }
-            lineData.append(byte)
-            if lineData.count > Self.maxIdentityLineBytes {
-                MacMateLog("[DeviceConnection] Identity line from \(host) exceeded \(Self.maxIdentityLineBytes) bytes; dropping")
-                disconnect()
-                return
-            }
+        // The plaintext identity line comes first; TLS starts right after it, and
+        // those bytes must stay unread for the handshake.
+        let lineData: Data
+        switch Self.readLine(from: socketFD, maxBytes: Self.maxIdentityLineBytes) {
+        case .line(let data):
+            lineData = data
+        case .tooLong:
+            MacMateLog("[DeviceConnection] Identity line from \(host) exceeded \(Self.maxIdentityLineBytes) bytes; dropping")
+            disconnect()
+            return
         }
 
         guard let packet = try? NetworkPacket.unserialize(from: lineData) else {
