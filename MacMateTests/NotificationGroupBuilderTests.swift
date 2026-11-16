@@ -533,4 +533,3 @@ struct NotificationGroupBuilderTests {
         #expect(groups.isEmpty)
     }
 }
-
