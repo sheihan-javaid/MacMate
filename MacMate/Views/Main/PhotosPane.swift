@@ -172,7 +172,7 @@ public struct PhotosPane: View {
                     options: [.skipsHiddenFiles, .skipsPackageDescendants]
                 ) else { continue }
 
-                for case let fileURL as URL in enumerator {
+                while let fileURL = enumerator.nextObject() as? URL {
                     if supportedExtensions.contains(fileURL.pathExtension.lowercased()) {
                         results.append(fileURL)
                         if results.count >= 200 { break } // Bounded scan for responsiveness
@@ -195,7 +195,7 @@ public struct PhotosPane: View {
 
 // MARK: - Thumbnail Cell
 
-private final class ThumbnailCache: @unchecked Sendable {
+private nonisolated final class ThumbnailCache: @unchecked Sendable {
     static let shared = ThumbnailCache()
     private let cache = NSCache<NSString, NSImage>()
 

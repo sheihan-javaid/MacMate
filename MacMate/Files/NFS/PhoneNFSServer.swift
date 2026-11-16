@@ -598,7 +598,7 @@ actor PhoneNFSServer {
         let router = router
         let task = Task { () throws -> Data in
             await self.beginFetch(urgent: !prefetch)
-            defer { Task { await self.endFetch() } }
+            defer { Task { self.endFetch() } }
             return try await router.run { try await $0.read(path, offset: offset, length: length) }
         }
         chunkLoads[key] = task

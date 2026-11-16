@@ -141,10 +141,10 @@ public final class InputSynthesizer: @unchecked Sendable {
                     event.post(tap: .cghidEventTap)
                 }
             } else if !key.isEmpty || validSpecialKey {
-                let ctrl = packet.bool(for: "ctrl") ?? false
-                let alt = packet.bool(for: "alt") ?? false
-                let shift = packet.bool(for: "shift") ?? false
-                let superKey = packet.bool(for: "super") ?? false
+                let ctrl = packet.bool(for: "ctrl")
+                let alt = packet.bool(for: "alt")
+                let shift = packet.bool(for: "shift")
+                let superKey = packet.bool(for: "super")
 
                 // Press modifiers
                 if ctrl { postKeyEvent(keyCode: CGKeyCode(kVK_Control), isDown: true) }
