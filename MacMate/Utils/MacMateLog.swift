@@ -15,6 +15,19 @@ private nonisolated(unsafe) let dateFormatter: ISO8601DateFormatter = {
     return formatter
 }()
 
+/// Which log file this process writes to.
+nonisolated enum MacMateLogFile {
+    /// Unit tests run inside the app process, so their messages would otherwise
+    /// land in the real log, next to genuine events (connections, pairing,
+    /// identity changes). They get their own file instead.
+    static func fileName(environment: [String: String] = ProcessInfo.processInfo.environment) -> String {
+        let underTest = environment["XCTestConfigurationFilePath"] != nil
+            || environment["XCTestBundlePath"] != nil
+            || environment["XCTestSessionIdentifier"] != nil
+        return underTest ? "macmate-tests.log" : "macmate.log"
+    }
+}
+
 /// Only touched on `logQueue`.
 private final class LogFile: @unchecked Sendable {
     private let url: URL
@@ -27,7 +40,7 @@ private final class LogFile: @unchecked Sendable {
         try? FileManager.default.createDirectory(
             at: directory, withIntermediateDirectories: true,
             attributes: [.posixPermissions: 0o700])
-        url = directory.appendingPathComponent("macmate.log")
+        url = directory.appendingPathComponent(MacMateLogFile.fileName())
     }
 
     func write(_ data: Data) {
