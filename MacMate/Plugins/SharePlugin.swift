@@ -324,13 +324,7 @@ public final class SharePlugin: ObservableObject, MacMatePlugin, @unchecked Send
         NSPasteboard.general.setString(text, forType: .string)
         MacMateLog("[SharePlugin] Received shared text from \(deviceName) (\(text.count) characters)")
 
-        let content = UNMutableNotificationContent()
-        content.title = "Text Received from \(deviceName)"
-        content.body = text
-        content.sound = .default
-
-        let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
-        UNUserNotificationCenter.current().add(request)
+        postNotification(title: "Text Received from \(deviceName)", body: text)
     }
 
     private func handleReceivedURL(_ url: URL, from deviceName: String) {
@@ -344,23 +338,20 @@ public final class SharePlugin: ObservableObject, MacMatePlugin, @unchecked Send
         }
         MacMateLog("[SharePlugin] Received shared URL from \(deviceName)")
 
-        let content = UNMutableNotificationContent()
-        content.title = "Link Received from \(deviceName)"
-        content.body = url.absoluteString
-        content.sound = .default
-
-        let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
-        UNUserNotificationCenter.current().add(request)
+        postNotification(title: "Link Received from \(deviceName)", body: url.absoluteString)
     }
 
     private func postFileReceivedNotification(filename: String, from deviceName: String, fileURL: URL) {
-        let content = UNMutableNotificationContent()
-        content.title = "File Received"
-        content.body = "\(filename) from \(deviceName)"
-        content.sound = .default
-        content.userInfo = ["filePath": fileURL.path]
+        postNotification(title: "File Received", body: "\(filename) from \(deviceName)",
+                         userInfo: ["filePath": fileURL.path])
+    }
 
-        let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
-        UNUserNotificationCenter.current().add(request)
+    private func postNotification(title: String, body: String, userInfo: [AnyHashable: Any] = [:]) {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        content.userInfo = userInfo
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
     }
 }
