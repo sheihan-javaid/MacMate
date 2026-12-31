@@ -1,17 +1,17 @@
 {
-  "version": "2.0",
-  "tag": "v2.0",
-  "notes": "### 🚀 MacMate 2.0\n\nMacMate 2.0 brings major enhancements to notifications, call handling, and phone drive reliability, delivering a native, seamless Mac-Android companion experience.\n\n#### 🔔 Granular Notification Controls & Smart Grouping\n- **Per-App Delivery Modes**: Customize notifications per application with Normal, Silent, Banner Only, or Mute settings.\n- **Smart Grouping**: Group notifications by conversation thread or application in the redesigned Notifications pane.\n- **2FA Auto-Copy Bypass**: One-time verification codes (2FA / OTP) are automatically detected and copied to the clipboard, even for muted apps.\n- **High-Res App Icons**: Automatic local macOS icon resolution for familiar Android applications.\n\n#### 📞 Intelligent Call Handling\n- **Call Card Resilience**: Auto-dismiss calls after carrier timeout (60 seconds) if no further packets arrive.\n- **Ringer Silencing**: Silence phone ringer directly from the macOS call card.\n- **Call State Synchronization**: Instantly clears call cards when a call is answered, rejected, or cancelled on Android.\n\n#### 📁 Zero-Hang NFS Drive Unmounting\n- **Network Interruption Prevention**: Enhanced kernel unmount lifecycle prevents macOS \"Server connections interrupted\" popups when moving out of Wi-Fi range.\n- **Polite & Force Fallback**: Pre-validates loopback mount ownership and cleanly releases open vnodes before stopping the NFS server.",
+  "version": "2.1",
+  "tag": "v2.1",
+  "notes": "### MacMate 2.1\n\nReliability, security, privacy, and performance improvements since 2.0, plus Wi-Fi SSID sharing and wallpaper sync refinements.\n\n#### Features & Improvements\n- **Wi-Fi SSID Sharing & Wallpaper Sync**: Report Mac Wi-Fi SSID to paired devices, track connectivity report SSIDs, clear stale SSIDs on reconnect/disconnect, and refine wallpaper sync polling and Space observation.\n- **Per-Device SMS Threads**: Keep each phone's SMS threads separate and rebuild the thread list only when messages change.\n- **Faster Networking & Rendering**: Linear-time packet stream splitting, fewer syscalls when reading incoming identity lines, ImageIO photo thumbnail decoding, lazy notification group rendering, and off-main-thread `adb`/`scrcpy` lookups.\n- **Accessibility**: Added VoiceOver labels for icon-only glass buttons.\n\n#### Reliability & Bug Fixes\n- **Transfers & Connections**: Fix send queue hangs after cancelling a file transfer, report upload results once on early cancel, notice upload cancellations within 250 ms, serialize pairing changes with bounded connect timeouts, close the TCP listener socket once, and preserve other phones' notification images on disconnect.\n- **Privacy & Logging**: Keep logs private and free of phone content, direct unit-test logs to `macmate-tests.log`, stop touching other apps' folders/pasteboards/identifiers, and prevent location permission prompts from re-enabling Wi-Fi name sharing.\n- **Security Hardening**: Drop incoming connections without a valid identity line, harden files and links received from phones, never overwrite an existing identity at startup, and validate payload ports in a single helper.\n- **Cleanup & Build**: Clear non-deprecation compiler and Swift 6 isolation warnings, switch project settings to macOS-only, align test target versions, update Homebrew cask naming to `macmate`, and expand fresh-install and unit test coverage.",
   "archives": {
     "AppleSilicon": {
-      "name": "MacMate-2.0-AppleSilicon.zip",
-      "size": 3077465,
-      "sha256": "13f5c545e8510e11e57e992356e88c95687b9412f15fb3d9879a45472d478641"
+      "name": "MacMate-2.1-AppleSilicon.zip",
+      "size": 3109531,
+      "sha256": "190fcac0e0d377a6e1e1c40f6d3912f5b6192e67b15342389b56a01dc7bd0a48"
     },
     "Intel": {
-      "name": "MacMate-2.0-Intel.zip",
-      "size": 3231832,
-      "sha256": "b0655048df2c15bc76adf081a2b36b269e46d3f9f8c118eb77f1d6e4bad7564d"
+      "name": "MacMate-2.1-Intel.zip",
+      "size": 3269342,
+      "sha256": "5eee5845af22129333cb9b7ec8a935aaff2e26067d2ece5a58cec7f5f561d16d"
     }
   }
 }
